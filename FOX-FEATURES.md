@@ -65,3 +65,21 @@
 - OQS 后端是**可选加速层**，互操作或时序不达标即回退原生，不阻塞主流程。
 - liboqs 被隔离在 FIPS provider 之外；后量子算法的互操作性以实测检查为准。
 - 本分支为实验性源码魔改，vendor 子模块未逐一审计，生产使用前需独立验证。
+
+## 七、fxo 内部模块（新增）
+
+自研安全原语集中在 `crypto/fox/` 与 `include/crypto/fox/`（9 个子目录、9 个模块），**不新增任何导出符号**，`include/openssl/` 未改动，公开 ABI/API 与上游保持一致：
+
+| 模块 | 作用 |
+|---|---|
+| `iso` | 九维加固底座：擦除、尺寸溢出检查、页权限、缓存刷、原子、常数时间比较 |
+| `sha512x` | SHA-512 + 128 位计数器 XOF，前缀一致、可寻址 |
+| `big` | 任意精度整数与高斯（复数）整数 |
+| `lap` | 可逆二项式/衰减 lane 变换（复数域） |
+| `root` | 完美幂筛查与结构化密钥派生 |
+| `kdf` | 内存硬密钥派生 |
+| `sample` | 无偏抽样、置换、去重抽样 |
+| `random` | 可复现 HMAC-SHA512 DRBG |
+| `box` | 守卫页 + 页权限 + 能力门控的秘密盒子 |
+
+测试：`test/fox/`（gtest，随包携带 `external/googletest`），运行 `pwsh -File build-aux/fox/run-tests.ps1`。目录与边界详见 `FOX-ARCH.md`，代码审计结论见 `FOX-AUDIT.md`。

@@ -1,0 +1,14 @@
+LIBS = ../../libcrypto
+
+# Every fxo module is internal: no public header, no exported symbol, so the
+# upstream ABI and API stay untouched.  The hardening layer (iso) comes first
+# in the list only for readability; there is no link order dependency.
+SOURCE[../../libcrypto]=iso/fxo_iso.c \
+                        sha512x/fxo_sha512x.c \
+                        big/fxo_big.c \
+                        lap/fxo_lap.c \
+                        root/fxo_root.c \
+                        kdf/fxo_kdf.c \
+                        sample/fxo_sample.c \
+                        random/fxo_random.c \
+                        box/fxo_box.c
